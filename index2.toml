@@ -332,3 +332,11 @@ script_inline = '''
 local exdir = extractGame(nil)
 pExec(pathJoin(exdir, "Among Us.exe"), "", exdir, false)
 '''
+
+[[games]]
+title = "Balatro"
+repo = "GXmP3xcY"
+script_inline = '''
+local exdir = extractGame(nil)
+pExec(pathJoin(exdir, "Balatro.exe"), "", exdir, false)
+'''
