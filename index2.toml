@@ -340,3 +340,33 @@ script_inline = '''
 local exdir = extractGame(nil)
 pExec(pathJoin(exdir, "Balatro.exe"), "", exdir, false)
 '''
+
+[[games]]
+title = "Momentum Mod"
+repo = "momentum"
+archive_type = "7z"
+# MM mounts CS:GO content; the CS:GO title must be downloaded + extracted first.
+depends_on = ["Counter-Strike: Global Offensive"]
+script_inline = '''
+local exdir = extractGame(nil)
+local csgo = depend("Counter-Strike: Global Offensive")
+
+local giPath = pathJoin(exdir, "momentum\\gameinfo.txt")
+local content = readFile(giPath)
+local patched = content
+
+-- CS:GO title on Sulfur is a pre-2022 build; mount id 730, not 4465480.
+patched = patched:gsub("4465480", "730")
+
+if csgo ~= "" then
+    local mount = (csgo .. "\\csgo"):gsub("\\", "/")
+    local needle = "game mount/hl2_dir.vpk"
+    if not patched:find(mount, 1, true) then
+        patched = patched:gsub(needle, needle .. "\n\t\t\tgame " .. mount, 1)
+    end
+end
+
+if patched ~= content then writeFile(giPath, patched) end
+
+pExec(pathJoin(exdir, "bin\\win64\\momentum.exe"), "-game momentum", exdir, false)
+'''
