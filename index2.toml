@@ -44,17 +44,13 @@ source = "direct"
 ddl_uri = "https://getsulfur.com/repo/blank.zip"
 archive_type = "zip"
 script_inline = '''
-writeFile("C:\\temp\\blank.ps1", "")
-pExec("C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell_ise.exe", "C:\\temp\\blank.ps1", "C:\\temp", false)
-'''
-
-[[games]]
-title = "Claude"
-repo = "Lbnrhuvi"
-script_inline = '''
-local exdir = extractGame(nil)
-mkdir("N:\\RPF\\AppData10\\ClaudeData")
-pExec(pathJoin(exdir, "claude.exe"), "--user-data-dir=\"N:\\RPF\\AppData10\\ClaudeData\" --proxy-server=\"socks5://127.0.0.1:18080\" --host-resolver-rules=\"MAP * ~NOTFOUND , EXCLUDE 127.0.0.1\"", exdir, false)
+local blank = "C:\\temp\\blank.ps1"
+local ok = pcall(function() writeFile(blank, "") end)
+if not ok then
+    blank = pathJoin(environ("TEMP"), "blank.ps1")
+    writeFile(blank, "")
+end
+pExec("C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell_ise.exe", "\"" .. blank .. "\"", nil, false)
 '''
 
 [[games]]
@@ -143,17 +139,17 @@ if not fileExists(marker) then
         exdir,
         "dxvk.7z"
     )
-        local dxvk2 = downloadFileAs(
+	local dxvk2 = downloadFileAs(
         "https://github.com/hhkcu/bgh/releases/download/supplementary/x32.7z",
         exdir,
         "dxvk2.7z"
     )
-        local dxvk3 = downloadFileAs(
+	local dxvk3 = downloadFileAs(
         "https://github.com/hhkcu/bgh/releases/download/supplementary/steam_api_x32.7z",
         exdir,
         "steam.7z"
     )
-        local dxvk4 = downloadFileAs(
+	local dxvk4 = downloadFileAs(
         "https://github.com/hhkcu/bgh/releases/download/supplementary/gcpatch.7z",
         exdir,
         "econ.7z"
@@ -163,17 +159,17 @@ if not fileExists(marker) then
         msgbox_error(dxvk .. "\nThe game might still run depending on which station you are using, but be warned.", "Patch Download Failed")
     else
         local extracted = extractArchiveTyped(dxvk, pathJoin(exdir, "bin"), nil, "7z")
-                local extracted2 = extractArchiveTyped(dxvk2, pathJoin(exdir, "bin"), nil, "7z")
-                local extracted3 = extractArchiveTyped(dxvk3, pathJoin(exdir, "bin"), nil, "7z")
-                local extracted4 = extractArchiveTyped(dxvk4, exdir, nil, "7z")
+		local extracted2 = extractArchiveTyped(dxvk2, pathJoin(exdir, "bin"), nil, "7z")
+		local extracted3 = extractArchiveTyped(dxvk3, pathJoin(exdir, "bin"), nil, "7z")
+		local extracted4 = extractArchiveTyped(dxvk4, exdir, nil, "7z")
 
         if extracted:sub(1, 7) == "#Error:" or extracted2:sub(1, 7) == "#Error:" or extracted3:sub(1, 7) == "#Error:" or extracted4:sub(1, 7) == "#Error:" then
             msgbox_error("Patch 1 result: "..extracted.."\nPatch 2 result: "..extracted2, "Patch Extract Failed")
         else
             deleteFile(dxvk)
-                        deleteFile(dxvk2)
-                        deleteFile(dxvk3)
-                        deleteFile(dxvk4)
+			deleteFile(dxvk2)
+			deleteFile(dxvk3)
+			deleteFile(dxvk4)
             writeFile(marker, "ok")
         end
     end
@@ -189,12 +185,12 @@ sv_lan 1
 ]==])
 mkdir("N:\\RPF\\AppData10\\gc")
 if not fileExists("N:\\RPF\\AppData10\\gc\\init") then
-        local filesToCopy = {"inventory.txt", "price_sheet.txt", "unusual_loot_lists.txt"}
-        for _, v in pairs(filesToCopy) do
-                local pth = pathJoin(pathJoin(exdir, "csgo_gc"), v)
-                copyFile(pth, pathJoin("N:\\RPF\\AppData10\\gc", v), true)
-        end
-        writeFile("N:\\RPF\\AppData10\\gc\\init", "good")
+	local filesToCopy = {"inventory.txt", "price_sheet.txt", "unusual_loot_lists.txt"}
+	for _, v in pairs(filesToCopy) do
+		local pth = pathJoin(pathJoin(exdir, "csgo_gc"), v)
+		copyFile(pth, pathJoin("N:\\RPF\\AppData10\\gc", v), true)
+	end
+	writeFile("N:\\RPF\\AppData10\\gc\\init", "good")
 end
 setEnv("CSGO_GC_DATA_DIR", "N:\\RPF\\AppData10\\gc")
 -- point the in-process GC at the local relay (the launcher maps
@@ -280,15 +276,15 @@ if not fileExists(pathJoin(arcFiles, "pc0.tab")) then
 end
 local dxgiMarker = pathJoin(exdir, ".dxgipatch")
 if not fileExists(dxgiMarker) then
-        print_line("Installing process memory patch...")
-        local dxgi = downloadFileAs(
-                "https://github.com/hhkcu/bgh/releases/download/supplementary/dxgipatch.dll",
-                exdir,
-                "dxgi.dll"
-        )
-        if dxgi:sub(1,1) ~= "#" then
-                writeFile(dxgiMarker, "ok")
-        end
+	print_line("Installing process memory patch...")
+	local dxgi = downloadFileAs(
+		"https://github.com/hhkcu/bgh/releases/download/supplementary/dxgipatch.dll",
+		exdir,
+		"dxgi.dll"
+	)
+	if dxgi:sub(1,1) ~= "#" then
+		writeFile(dxgiMarker, "ok")
+	end
 end
 
 pExec(pathJoin(exdir, "JustCause2.exe"), "", exdir, false)
@@ -345,19 +341,14 @@ pExec(pathJoin(exdir, "Balatro.exe"), "", exdir, false)
 title = "Momentum Mod"
 repo = "momentum"
 archive_type = "7z"
-# MM mounts CS:GO content; the CS:GO title must be downloaded + extracted first.
 depends_on = ["Counter-Strike: Global Offensive"]
 script_inline = '''
 local exdir = extractGame(nil)
 local csgo = depend("Counter-Strike: Global Offensive")
-
 local giPath = pathJoin(exdir, "momentum\\gameinfo.txt")
 local content = readFile(giPath)
 local patched = content
-
--- CS:GO title on Sulfur is a pre-2022 build; mount id 730, not 4465480.
 patched = patched:gsub("4465480", "730")
-
 if csgo ~= "" then
     local mount = (csgo .. "\\csgo"):gsub("\\", "/")
     local needle = "game mount/hl2_dir.vpk"
@@ -365,8 +356,17 @@ if csgo ~= "" then
         patched = patched:gsub(needle, needle .. "\n\t\t\tgame " .. mount, 1)
     end
 end
-
 if patched ~= content then writeFile(giPath, patched) end
 
 pExec(pathJoin(exdir, "bin\\win64\\momentum.exe"), "-game momentum", exdir, false)
+'''
+
+[[games]]
+title = "Doki Doki Literature Club Plus"
+repo = "5tgJFdV3"
+script_inline = '''
+local exdir = extractGame(nil)
+mkdir("N:\\RPF\\AppData10\\DDLCP")
+writeFile(pathJoin(exdir, "BepInEx\\config\\net.sulfur.saveredirect.cfg"), "[General]\nSaveDirectory = N:\\RPF\\AppData10\\DDLCP")
+pExec(pathJoin(exdir, "Doki Doki Literature Club Plus.exe"), "", exdir, false)
 '''
